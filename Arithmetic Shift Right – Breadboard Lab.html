@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Arithmetic Shift Right – Breadboard Lab</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#eef0e8;--sf:#fff;--tx:#14211c;--mu:#56675f;--ac:#0b6b55;--cu:#b4692a;--bd:#d3d8cf;--bb:#f4f1e6;--hole:#b9b5a4;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c211b;--sf:#12342b;--tx:#eef2e8;--mu:#9db5aa;--ac:#4fd1a5;--cu:#e0a05f;--bd:#25483d;--bb:#e9e5d6;--hole:#a39f8c}}
+:root[data-theme="dark"]{--bg:#0c211b;--sf:#12342b;--tx:#eef2e8;--mu:#9db5aa;--ac:#4fd1a5;--cu:#e0a05f;--bd:#25483d;--bb:#e9e5d6;--hole:#a39f8c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Cairo",system-ui,sans-serif;line-height:1.8;font-size:16px}
+main{max-width:1000px;margin:auto;padding:20px 16px 60px}
+h1{font-size:clamp(28px,6vw,44px);margin:.2em 0;line-height:1.25;font-weight:800}
+h2{font-size:24px;margin:2em 0 .4em;color:var(--ac);font-weight:800}
+p{margin:.4em 0;max-width:72ch}
+.sub{color:var(--mu);font-size:18px}
+.box{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:14px;margin:12px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--bd);padding:5px 10px;text-align:right;white-space:nowrap}
+th{color:var(--cu)}
+.ltr{direction:ltr;unicode-bidi:embed;font-family:ui-monospace,Consolas,monospace}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+nav a{color:var(--tx);text-decoration:none;border:1px solid var(--bd);padding:2px 12px;border-radius:99px;font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+button{font:inherit;cursor:pointer;background:var(--ac);color:var(--bg);border:0;border-radius:8px;padding:5px 16px;font-weight:600}
+button.o{background:transparent;color:var(--tx);border:1px solid var(--bd)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,a:focus-visible,.sw:focus-visible{outline:3px solid var(--cu);outline-offset:2px}
+.bbw{min-width:780px}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:ui-monospace,Consolas,monospace}
+.sw{cursor:pointer}
+.out{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-top:8px}
+.out b{color:var(--cu)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.gal .box{margin:0}
+.gal svg{background:var(--bb);border-radius:8px;margin-bottom:6px}
+.gal h3{margin:.2em 0;font-size:17px}
+.gal p{font-size:14px;color:var(--mu)}
+.ok{font-weight:800;color:var(--ac)}
+tr.cur td{background:color-mix(in srgb,var(--cu) 28%,transparent)}
+li{margin:4px 0}
+.step{font-weight:800;color:var(--cu)}
+</style>
+</head>
+<body>
+<main>
+<h1>Arithmetic Shift Right<br>4-bit على Breadboard حقيقي</h1>
+<p class="sub">سيميوليشن بالـ breadboard والمكونات الفعلية، تركيب خطوة بخطوة، وجدول توصيل بالـ hole، وخطة اختبار. المنطق متحسب لايف.</p>
+<nav><a href="#idea">الفكرة</a><a href="#sim">Breadboard</a><a href="#bom">المكونات</a><a href="#pins">Pinout</a><a href="#wires">قائمة الأسلاك</a><a href="#test">الاختبار</a><a href="#ds">Datasheet</a><a href="#qa">مناقشة</a></nav>
+
+<h2 id="idea">الفكرة</h2>
+<div class="box">
+<p>الدخل <span class="ltr">A3 A2 A1 A0</span> (A3 بيت الإشارة) وخط تحكم <span class="ltr">S</span>.</p>
+<p><span class="ltr">S=0</span>: الخرج = الدخل. <span class="ltr">S=1</span>: الخرج = <span class="ltr">A3 A3 A2 A1</span> والبت A0 بتتشال. يعني قسمة على 2 مع الحفاظ على الإشارة.</p>
+<div class="scroll"><table class="ltr" style="direction:ltr"><tr><th>Output</th><th>S=0</th><th>S=1</th><th>Mux في الشريحة</th></tr>
+<tr><td>Y3</td><td>A3</td><td>A3</td><td>1Y (pin 4)</td></tr>
+<tr><td>Y2</td><td>A2</td><td>A3</td><td>2Y (pin 7)</td></tr>
+<tr><td>Y1</td><td>A1</td><td>A2</td><td>3Y (pin 9)</td></tr>
+<tr><td>Y0</td><td>A0</td><td>A1</td><td>4Y (pin 12)</td></tr></table></div></div>
+
+<h2 id="sim">محاكاة الـ Breadboard</h2>
+<p>اضغط على سلايدرات الـ DIP switch (A3 A2 A1 A0 S). السلايدر لفوق معناه 1. الـ LEDs الحمرا هي Y3..Y0. استخدم الأزرار علشان تشوف ترتيب التركيب.</p>
+<div class="box">
+<div class="row"><button id="prev" class="o">السابق</button><button id="next">التالي</button><button id="all" class="o">الدايرة كاملة</button><span class="step" id="st"></span></div>
+<p id="sd"></p>
+<div class="scroll"><div class="bbw"><svg id="svg" viewBox="0 0 780 430" role="img" aria-label="Breadboard"></svg></div></div>
+<div class="out"><div>الدخل: <b class="ltr" id="ri"></b></div><div>الخرج: <b class="ltr" id="ro"></b></div><div>البت اللي اتشالت: <b class="ltr" id="rc"></b></div></div>
+<p style="color:var(--mu);font-size:14px">الأرقام فوق وتحت البورد هي رقم العمود، والحروف على اليمين هي الصفوف. النقط بتتوصل رأسيًا في كل نصف.</p>
+</div>
+
+<h2 id="bom">المكونات والأدوات (صور)</h2>
+<div class="gal" id="gal"></div>
+<div class="box"><b>أدوات:</b> ملتيميتر، قصّاصة/wire stripper، ملقط صغير، وسلك جمبر مختلف الألوان. <b>اختياري:</b> كابسيتور 0.1µF بين +5V وGND جنب الشريحة.</div>
+
+<h2 id="pins">Pinout شريحة 74HC157</h2>
+<div class="box scroll"><table class="ltr" style="direction:ltr"><tr><th>Pin</th><th>الاسم</th><th>الوصلة</th><th>Hole على البورد</th></tr>
+<tr><td>1</td><td>S</td><td>سويتش S</td><td>12e</td></tr>
+<tr><td>2</td><td>1A</td><td>A3</td><td>13e</td></tr>
+<tr><td>3</td><td>1B</td><td>A3</td><td>14e</td></tr>
+<tr><td>4</td><td>1Y</td><td>Y3 LED</td><td>15e</td></tr>
+<tr><td>5</td><td>2A</td><td>A2</td><td>16e</td></tr>
+<tr><td>6</td><td>2B</td><td>A3</td><td>17e</td></tr>
+<tr><td>7</td><td>2Y</td><td>Y2 LED</td><td>18e</td></tr>
+<tr><td>8</td><td>GND</td><td>GND</td><td>19e</td></tr>
+<tr><td>9</td><td>3Y</td><td>Y1 LED</td><td>19f</td></tr>
+<tr><td>10</td><td>3B</td><td>A2</td><td>18f</td></tr>
+<tr><td>11</td><td>3A</td><td>A1</td><td>17f</td></tr>
+<tr><td>12</td><td>4Y</td><td>Y0 LED</td><td>16f</td></tr>
+<tr><td>13</td><td>4B</td><td>A1</td><td>15f</td></tr>
+<tr><td>14</td><td>4A</td><td>A0</td><td>14f</td></tr>
+<tr><td>15</td><td>/E</td><td>GND</td><td>13f</td></tr>
+<tr><td>16</td><td>VCC</td><td>+5V</td><td>12f</td></tr></table>
+<p>النتش (الحز) في الشريحة ناحية العمود 12، وPin 1 تحته على اليسار.</p></div>
+
+<h2 id="wires">قائمة الأسلاك والمكونات</h2>
+<div class="box scroll"><table class="ltr" style="direction:ltr"><thead><tr><th>#</th><th>من</th><th>إلى</th><th>اللون</th><th>الغرض</th></tr></thead><tbody id="wt"></tbody></table>
+<p>الـ 4 مقاومات 330Ω بتتركب أفقي على الصف g (فوق) وd (تحت)، والـ LEDs على الصف h وc، والـ 5 مقاومات 10kΩ رأسية من الصف b لـ Rail −.</p></div>
+
+<h2 id="test">الاختبار</h2>
+<div class="box"><ol>
+<li>من غير كهرباء: ملتيميتر continuity بين +5V وGND، لازم يكون مفيش short.</li>
+<li>شغّل 5V وقِس Pin 16 (≈5V) وPin 15 (0V).</li>
+<li>S=0: الخرج = الدخل في الـ 16 حالة.</li>
+<li>S=1: قارن بالجدول. الزر بيشغّل الحالات على البورد فوق.</li></ol>
+<div class="row"><button id="run">شغّل كل الحالات (S=1)</button><button class="o" id="stop">إيقاف</button><span id="tr"></span></div>
+<div class="scroll"><table class="ltr" style="direction:ltr" id="tt"><thead><tr><th>A</th><th>signed</th><th>Y</th><th>signed</th></tr></thead><tbody></tbody></table></div>
+<p><b>لو الدايرة مش شغالة:</b> Pin 15 لازم GND، الشريحة مش مقلوبة، الـ LED متوصل صح (الرجل الطويلة Anode ناحية المقاومة)، والـ GND العلوي والسفلي موصلين.</p></div>
+
+<h2 id="ds">Datasheet</h2>
+<div class="box"><p>مقدرتش أنزّل ملفات هنا، اللينك بيفتح بحث الـ datasheet. حمّل نسخة Texas Instruments أو Nexperia.</p>
+<p class="ltr" style="text-align:left"><a href="https://www.alldatasheet.com/view.jsp?Searchword=74HC157" target="_blank" rel="noopener">74HC157 datasheet</a></p></div>
+
+<h2 id="qa">أسئلة المناقشة</h2>
+<div class="box"><ul>
+<li><b>ليه Arithmetic؟</b> بيكرر MSB فالإشارة تفضل صح، والـ Logical بيدخّل 0.</li>
+<li><b>ليه Pin 15 أرضي؟</b> Enable active-low، لو اتساب الخرج بيتعطّل.</li>
+<li><b>ليه 10kΩ على السويتش؟</b> Pull-down علشان الدخل مايبقاش floating لما السويتش OFF.</li>
+<li><b>ليه 330Ω مع الـ LED؟</b> تحديد التيار، تقريبًا (5−2)/330 ≈ 9mA.</li>
+<li><b>أكتر من بت إزاحة؟</b> Barrel shifter بمراحل Mux متتالية.</li></ul></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const X=c=>40+(c-1)*22,Yr={p:28,m:48,r:396,q:376,j:90,i:112,h:134,g:156,f:178,e:246,d:268,c:290,b:312,a:334};
+let a=[1,0,1,0],s=1,cur=5;
+const sg=v=>v>7?v-16:v,bin=v=>v.toString(2).padStart(4,"0");
+const ys=()=>s?[a[0],a[0],a[1],a[2]]:[a[0],a[1],a[2],a[3]];
+const C={red:"#d62828",k:"#2b2b2b",yel:"#e9b400",blu:"#2f80ed",pur:"#9b51e0",org:"#f2994a",tea:"#16b6b6",grn:"#2bb673"};
+const CN={red:"أحمر",k:"أسود",yel:"أصفر",blu:"أزرق",pur:"بنفسجي",org:"برتقالي",tea:"تركواز",grn:"أخضر"};
+const W=[];const w=(s,A,B,c,sig,bow,n)=>W.push({s,A,B,c,sig,bow,n});
+w(1,[0,"p"],[1,"p"],"red",0,0,"+5V من المصدر");w(1,[0,"m"],[1,"m"],"k",0,0,"GND من المصدر");w(1,[32,"m"],[32,"q"],"k",0,0,"ربط GND العلوي بالسفلي");
+w(2,[12,"j"],[12,"p"],"red",0,0,"VCC (pin 16)");w(2,[13,"j"],[13,"m"],"k",0,0,"/E (pin 15) GND");w(2,[19,"a"],[19,"q"],"k",0,0,"GND (pin 8)");
+for(let c=3;c<=7;c++)w(3,[c,"p"],[c,"j"],"red",0,0,"+5V لجانب الـ DIP");
+w(4,[3,"d"],[13,"d"],"yel","A3",-26,"A3 إلى pin 2");w(4,[13,"c"],[14,"c"],"yel","A3",-8,"A3 إلى pin 3 (جمبر)");w(4,[14,"b"],[17,"b"],"yel","A3",-18,"A3 إلى pin 6");
+w(4,[4,"d"],[16,"d"],"blu","A2",-46,"A2 إلى pin 5");w(4,[4,"c"],[18,"j"],"blu","A2",14,"A2 إلى pin 10");
+w(4,[5,"d"],[15,"g"],"pur","A1",8,"A1 إلى pin 13");w(4,[15,"h"],[17,"h"],"pur","A1",-8,"A1 إلى pin 11 (جمبر)");
+w(4,[6,"d"],[14,"g"],"org","A0",-10,"A0 إلى pin 14");w(4,[7,"d"],[12,"d"],"tea","S",-12,"S إلى pin 1");
+w(5,[15,"d"],[21,"e"],"grn","Y3",-24,"Y3 من pin 4");w(5,[18,"d"],[27,"e"],"grn","Y2",-30,"Y2 من pin 7");
+w(5,[19,"g"],[27,"f"],"grn","Y1",22,"Y1 من pin 9");w(5,[16,"g"],[21,"f"],"grn","Y0",22,"Y0 من pin 12");
+[[25,"a","q"],[31,"a","q"],[25,"j","m"],[31,"j","m"]].forEach(g=>w(5,[g[0],g[1]],[g[0],g[2]],"k",0,0,"GND للـ LED"));
+const D=["","مصدر 5V وربط الـ Rails","الشريحة 74HC157 وتغذيتها (VCC وGND وEnable)","DIP switch ومقاومات الـ pull-down 10kΩ","أسلاك الدخل A3..A0 وS","المقاومات 330Ω والـ LEDs وأسلاك الخرج. الدايرة كاملة"];
+function pt(h){return[X(h[0]),Yr[h[1]]]}
+function wsvg(o){const[x1,y1]=pt(o.A),[x2,y2]=pt(o.B);const v={A3:a[0],A2:a[1],A1:a[2],A0:a[3],S:s};const y=ys();["Y3","Y2","Y1","Y0"].forEach((n,i)=>v[n]=y[i]);
+const on=o.sig?v[o.sig]:1;const d=o.bow?`M${x1} ${y1}Q${(x1+x2)/2} ${(y1+y2)/2-o.bow} ${x2} ${y2}`:`M${x1} ${y1}L${x2} ${y2}`;
+return `<g opacity="${on?1:.45}"><path d="${d}" stroke="#0007" stroke-width="6" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${C[o.c]}" stroke-width="3.6" fill="none" stroke-linecap="round"/><circle cx="${x1}" cy="${y1}" r="3.5" fill="${C[o.c]}"/><circle cx="${x2}" cy="${y2}" r="3.5" fill="${C[o.c]}"/></g>`}
+const BC={brown:"#7b4a1e",black:"#111",orange:"#f08a00",red:"#d62828",gold:"#d4af37"};
+function res(x1,y1,x2,y2,b){const L=Math.hypot(x2-x1,y2-y1),an=Math.atan2(y2-y1,x2-x1)*180/Math.PI;
+return `<g transform="translate(${x1} ${y1}) rotate(${an})"><line x1="0" x2="${L}" stroke="#aab" stroke-width="2.4"/><rect x="${L*.2}" y="-6" width="${L*.6}" height="12" rx="5" fill="#d9c9a0" stroke="#8a7a50"/>${b.map((c,i)=>`<rect x="${L*.28+i*L*.11}" y="-6" width="${L*.05}" height="12" fill="${BC[c]}"/>`).join("")}</g>`}
+function led(xa,ya,xk,yk,on,dir,lbl){const mx=(xa+xk)/2,cy=ya+dir*16;
+return `<g><line x1="${xa}" y1="${ya}" x2="${xa}" y2="${ya+dir*8}" stroke="#aab" stroke-width="2.4"/><line x1="${xk}" y1="${yk}" x2="${xk}" y2="${yk+dir*8}" stroke="#aab" stroke-width="2.4"/>${on?`<circle cx="${mx}" cy="${cy}" r="22" fill="#ff3b3b" opacity=".3"/>`:""}<circle cx="${mx}" cy="${cy}" r="11" fill="${on?"#ff4d4d":"#7a2323"}" stroke="#401010"/><line x1="${xk-3}" y1="${cy-8}" x2="${xk-3}" y2="${cy+8}" stroke="#fff6" stroke-width="2"/><text x="${mx-44}" y="${cy+4}" font-size="11" style="fill:var(--tx)" text-anchor="middle">${lbl}</text></g>`}
+function chipSvg(){const x0=X(12)-9,x1=X(19)+9,y0=Yr.f+14,y1=Yr.e-14;let h="";
+for(let n=1;n<=8;n++){const x=X(11+n);h+=`<rect x="${x-3}" y="${y1}" width="6" height="${Yr.e-y1+2}" fill="#bbb"/><text x="${x}" y="${y1-3}" font-size="9" fill="#fff" text-anchor="middle">${n}</text>`}
+for(let p=9;p<=16;p++){const x=X(28-p);h+=`<rect x="${x-3}" y="${Yr.f-2}" width="6" height="${y0-Yr.f+2}" fill="#bbb"/><text x="${x}" y="${y0+11}" font-size="9" fill="#fff" text-anchor="middle">${p}</text>`}
+return h+`<rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" rx="3" fill="#1c1c1c"/><path d="M${x0} ${(y0+y1)/2-6}a6 6 0 0 1 0 12" fill="#444"/><text x="${(x0+x1)/2}" y="${(y0+y1)/2+4}" font-size="12" fill="#eee" text-anchor="middle">74HC157</text>`}
+function dipSvg(){const x0=X(3)-10,x1=X(7)+10,y0=Yr.f+14,y1=Yr.e-14,n=["A3","A2","A1","A0","S"];let h="";
+for(let k=0;k<5;k++){const x=X(3+k),on=k<4?a[k]:s;
+h+=`<rect x="${x-3}" y="${Yr.f-2}" width="6" height="${y0-Yr.f+2}" fill="#bbb"/><rect x="${x-3}" y="${y1}" width="6" height="${Yr.e-y1+2}" fill="#bbb"/>`}
+h+=`<rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" rx="3" fill="#1d4fb3"/>`;
+for(let k=0;k<5;k++){const x=X(3+k),on=k<4?a[k]:s;
+h+=`<g class="sw" tabindex="0" role="button" aria-label="${n[k]}=${on}" data-k="${k}"><rect x="${x-8}" y="${y0+4}" width="16" height="${y1-y0-8}" fill="#0a2a6e"/><rect x="${x-6}" y="${on?y0+5:y0+(y1-y0)/2}" width="12" height="${(y1-y0-10)/2}" rx="2" fill="#f1f1f1"/><text x="${x}" y="${y0+(on?30:15)}" font-size="9" fill="#9fc3ff" text-anchor="middle" pointer-events="none">${n[k]}</text></g>`}
+return h+`<text x="${(x0+x1)/2}" y="${y0-3}" font-size="9" style="fill:var(--mu)" text-anchor="middle">DIP</text>`}
+function pull(){let h="";for(let c=3;c<=7;c++)h+=res(X(c),Yr.b,X(c),Yr.q,["brown","black","orange"]);return h}
+function outs(){const y=ys();let h="";
+const R=["orange","orange","brown"];
+h+=res(X(21),Yr.d,X(24),Yr.d,R)+led(X(24),Yr.c,X(25),Yr.c,y[0],1,"Y3");
+h+=res(X(27),Yr.d,X(30),Yr.d,R)+led(X(30),Yr.c,X(31),Yr.c,y[1],1,"Y2");
+h+=res(X(27),Yr.g,X(30),Yr.g,R)+led(X(30),Yr.h,X(31),Yr.h,y[2],-1,"Y1");
+h+=res(X(21),Yr.g,X(24),Yr.g,R)+led(X(24),Yr.h,X(25),Yr.h,y[3],-1,"Y0");return h}
+function board(){let h=`<rect x="6" y="6" width="768" height="418" rx="10" fill="var(--bb)" stroke="#8b8777"/><rect x="${X(1)-14}" y="${Yr.f+10}" width="${X(32)-X(1)+28}" height="${Yr.e-Yr.f-20}" fill="#0002"/>`;
+h+=`<line x1="30" x2="${X(32)+10}" y1="21" y2="21" stroke="#d62828" stroke-width="2"/><line x1="30" x2="${X(32)+10}" y1="55" y2="55" stroke="#2f80ed" stroke-width="2"/><line x1="30" x2="${X(32)+10}" y1="369" y2="369" stroke="#2f80ed" stroke-width="2"/><line x1="30" x2="${X(32)+10}" y1="403" y2="403" stroke="#d62828" stroke-width="2"/>`;
+let hs="";for(let c=1;c<=32;c++){["p","m","r","q","j","i","h","g","f","e","d","c","b","a"].forEach(r=>{hs+=`<rect x="${X(c)-3}" y="${Yr[r]-3}" width="6" height="6" rx="1" fill="var(--hole)"/>`});
+h+=`<text x="${X(c)}" y="${Yr.j-12}" font-size="8" text-anchor="middle" style="fill:var(--mu)">${c}</text><text x="${X(c)}" y="${Yr.b+30}" font-size="8" text-anchor="middle" style="fill:var(--mu)">${c}</text>`}
+["j","i","h","g","f","e","d","c","b","a"].forEach(r=>h+=`<text x="752" y="${Yr[r]+4}" font-size="10" style="fill:var(--mu)">${r}</text>`);
+h+=`<text x="752" y="${Yr.p+4}" font-size="10" fill="#d62828">+</text><text x="752" y="${Yr.m+4}" font-size="10" fill="#2f80ed">−</text><text x="752" y="${Yr.q+4}" font-size="10" fill="#2f80ed">−</text><text x="752" y="${Yr.r+4}" font-size="10" fill="#d62828">+</text>`;
+return h+hs}
+function draw(){let h=board();
+if(cur>=2)h+=chipSvg();if(cur>=3)h+=dipSvg()+pull();if(cur>=5)h+=outs();
+W.filter(o=>o.s<=cur).forEach(o=>h+=wsvg(o));
+h+=`<text x="20" y="418" font-size="10" style="fill:var(--mu)">5V</text>`;
+$("svg").innerHTML=h;
+$("svg").querySelectorAll(".sw").forEach(e=>{const f=()=>{const k=+e.dataset.k;if(k===4)s^=1;else a[k]^=1;draw()};e.onclick=f;e.onkeydown=ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();f()}}});
+const iv=a[0]*8+a[1]*4+a[2]*2+a[3],y=ys(),ov=parseInt(y.join(""),2);
+$("ri").textContent=`${bin(iv)} (${sg(iv)})`;$("ro").textContent=`${y.join("")} (${sg(ov)})`;$("rc").textContent=s?a[3]:"-";
+$("st").textContent=`الخطوة ${cur} من 5`;$("sd").textContent=D[cur];$("prev").disabled=cur<=1;$("next").disabled=cur>=5}
+$("prev").onclick=()=>{cur--;draw()};$("next").onclick=()=>{cur++;draw()};$("all").onclick=()=>{cur=5;draw()};
+/* wire table */
+const L=h=>h[0]===0?"المصدر":h[1]==="p"||h[1]==="r"?`Rail + (${h[0]})`:h[1]==="m"||h[1]==="q"?`Rail − (${h[0]})`:`${h[0]}${h[1]}`;
+$("wt").innerHTML=W.map((o,i)=>`<tr><td>${i+1}</td><td>${L(o.A)}</td><td>${L(o.B)}</td><td>${CN[o.c]}</td><td>${o.n}</td></tr>`).join("")+
+`<tr><td>+</td><td colspan="4">4× مقاومة 330Ω: 21g→24g و27g→30g و21d→24d و27d→30d. 4× LED: 24h/25h و30h/31h و24c/25c و30c/31c (الرجل الطويلة على العمود الأصغر). 5× مقاومة 10kΩ: من الصف b للأعمدة 3..7 إلى Rail −.</td></tr>`;
+/* gallery */
+const pin=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join("");
+const G=[
+["74HC157","شريحة Quad 2:1 Mux فيها الأربع Mux. الجهد 2V-6V. النتش ناحية Pin 1.",`<svg viewBox="0 0 200 90"><rect x="30" y="25" width="140" height="40" rx="4" fill="#1c1c1c"/><path d="M30 38a7 7 0 0 1 0 14" fill="#555"/>${pin(8,i=>`<rect x="${40+i*17}" y="65" width="7" height="14" fill="#bbb"/><rect x="${40+i*17}" y="11" width="7" height="14" fill="#bbb"/>`)}<text x="100" y="50" fill="#eee" font-size="13" text-anchor="middle" font-family="monospace">74HC157</text></svg>`],
+["DIP switch 5 مواضع","10 رجول. بيدخّل +5V أو يفصل لكل دخل. تقدر تستبدله بـ 5 سويتش منفصلة.",`<svg viewBox="0 0 200 90"><rect x="40" y="25" width="120" height="40" rx="3" fill="#1d4fb3"/>${pin(5,i=>`<rect x="${57+i*22}" y="65" width="7" height="14" fill="#bbb"/><rect x="${57+i*22}" y="11" width="7" height="14" fill="#bbb"/><rect x="${55+i*22}" y="30" width="11" height="14" fill="#eee"/>`)}</svg>`],
+["مقاومة 330Ω ×4","تحدد تيار الـ LED (حوالي 9mA). الألوان: برتقالي، برتقالي، بني.",`<svg viewBox="0 0 200 90"><g transform="scale(1.3 1.3) translate(0 10)">${res(10,25,140,25,["orange","orange","brown"])}</g></svg>`],
+["مقاومة 10kΩ ×5","Pull-down للسويتشات. الألوان: بني، أسود، برتقالي.",`<svg viewBox="0 0 200 90"><g transform="scale(1.3 1.3) translate(0 10)">${res(10,25,140,25,["brown","black","orange"])}</g></svg>`],
+["LED أحمر 5mm ×4","الرجل الطويلة Anode (+) والقصيرة Cathode (−) جنب الجانب المسطح.",`<svg viewBox="0 0 200 90"><circle cx="100" cy="35" r="24" fill="#ff4d4d" stroke="#401010"/><rect x="76" y="40" width="48" height="12" fill="#ff4d4d"/><line x1="90" y1="52" x2="90" y2="85" stroke="#999" stroke-width="3"/><line x1="112" y1="52" x2="112" y2="72" stroke="#999" stroke-width="3"/><text x="78" y="82" font-size="12" fill="#333">+</text><text x="118" y="70" font-size="12" fill="#333">−</text></svg>`],
+["Breadboard 830","فيه نصفين متصلين رأسيًا وفاصل في النص للشرائح. وRails للتغذية على الحواف.",`<svg viewBox="0 0 200 90"><rect x="15" y="8" width="170" height="74" rx="6" fill="#efe9d4" stroke="#999"/><rect x="25" y="14" width="150" height="3" fill="#d62828"/><rect x="25" y="72" width="150" height="3" fill="#2f80ed"/><rect x="25" y="42" width="150" height="8" fill="#0002"/>${pin(20,i=>`<rect x="${27+i*7.4}" y="26" width="4" height="4" fill="#999"/><rect x="${27+i*7.4}" y="58" width="4" height="4" fill="#999"/>`)}</svg>`],
+["أسلاك Jumper","Male-to-male. أحمر للـ +5V وأسود للـ GND وألوان للإشارات. تحتاج حوالي 30 سلك.",`<svg viewBox="0 0 200 90"><path d="M30 70Q100 -10 170 70" stroke="#0007" stroke-width="8" fill="none"/><path d="M30 70Q100 -10 170 70" stroke="#e9b400" stroke-width="5" fill="none"/><rect x="24" y="64" width="12" height="18" fill="#222"/><rect x="164" y="64" width="12" height="18" fill="#222"/></svg>`],
+["مصدر 5V","USB breakout أو Arduino 5V أو MB102 power module. لا تزيد عن 5.5V.",`<svg viewBox="0 0 200 90"><rect x="40" y="15" width="120" height="60" rx="5" fill="#2e7d32"/><rect x="25" y="30" width="30" height="28" fill="#cfd8dc"/><text x="110" y="52" fill="#fff" font-size="18" text-anchor="middle" font-family="monospace">5V</text><rect x="140" y="62" width="6" height="14" fill="#d62828"/><rect x="152" y="62" width="6" height="14" fill="#222"/></svg>`]
+];
+$("gal").innerHTML=G.map(g=>`<div class="box">${g[2]}<h3>${g[0]}</h3><p>${g[1]}</p></div>`).join("");
+/* tests */
+const tb=$("tt").querySelector("tbody");
+for(let v=0;v<16;v++){const o=Math.floor(sg(v)/2);tb.insertAdjacentHTML("beforeend",`<tr id="r${v}"><td>${bin(v)}</td><td>${sg(v)}</td><td>${bin((o+16)%16)}</td><td>${o}</td></tr>`)}
+let timer=null,idx=0;
+function step(){document.querySelectorAll("tr.cur").forEach(e=>e.classList.remove("cur"));$("r"+idx).classList.add("cur");
+a=bin(idx).split("").map(Number);s=1;cur=5;draw();
+const ok=parseInt(ys().join(""),2)===(Math.floor(sg(idx)/2)+16)%16;$("tr").innerHTML=ok?`<span class="ok">${idx+1}/16 صح</span>`:"غلط";idx++;if(idx>15)stop()}
+function stop(){clearInterval(timer);timer=null;if(idx>15)idx=0}
+$("run").onclick=()=>{stop();idx=0;step();timer=setInterval(step,900)};$("stop").onclick=stop;
+draw();
+</script>
+</body>
+</html>
